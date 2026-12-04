@@ -30,6 +30,12 @@ class FormattersTest {
     @Test
     fun playbackPosition_再生位置と全体の長さを並べて表示する() {
         assertEquals("0:12 / 3:45", Formatters.playbackPosition(12_000, (3 * 60 + 45) * 1000L))
-        assertEquals("59:59 / 1:02:03", Formatters.playbackPosition((59 * 60 + 59) * 1000L, ((60 + 2) * 60 + 3) * 1000L))
+        assertEquals(
+            "59:59 / 1:02:03",
+            Formatters.playbackPosition(
+                (59 * 60 + 59) * 1000L,
+                ((60 + 2) * 60 + 3) * 1000L
+            )
+        )
     }
 }

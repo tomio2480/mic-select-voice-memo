@@ -9,7 +9,7 @@ object MicLabels {
         "bottom" to "下",
         "back" to "背面",
         "top" to "上",
-        "front" to "前面",
+        "front" to "前面"
     )
 
     /** マイク 1 台分の表示名を返す． */

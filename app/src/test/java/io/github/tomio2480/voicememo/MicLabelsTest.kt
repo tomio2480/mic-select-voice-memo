@@ -20,17 +20,29 @@ class MicLabelsTest {
 
     @Test
     fun labelFor_外付けマイクは接続方式と製品名を表示する() {
-        assertEquals("有線ヘッドセット", MicLabels.labelFor(mic(MicKind.WIRED_HEADSET, productName = "Pixel 8")))
+        assertEquals(
+            "有線ヘッドセット",
+            MicLabels.labelFor(mic(MicKind.WIRED_HEADSET, productName = "Pixel 8"))
+        )
         assertEquals("USB：Yeti", MicLabels.labelFor(mic(MicKind.USB, productName = "Yeti")))
-        assertEquals("Bluetooth：WH-1000XM5", MicLabels.labelFor(mic(MicKind.BLUETOOTH, productName = "WH-1000XM5")))
-        assertEquals("Bluetooth LE：Buds", MicLabels.labelFor(mic(MicKind.BLUETOOTH_LE, productName = "Buds")))
+        assertEquals(
+            "Bluetooth：WH-1000XM5",
+            MicLabels.labelFor(mic(MicKind.BLUETOOTH, productName = "WH-1000XM5"))
+        )
+        assertEquals(
+            "Bluetooth LE：Buds",
+            MicLabels.labelFor(mic(MicKind.BLUETOOTH_LE, productName = "Buds"))
+        )
     }
 
     @Test
     fun labelFor_製品名が空なら接続方式だけを表示する() {
         assertEquals("USB マイク", MicLabels.labelFor(mic(MicKind.USB, productName = " ")))
         assertEquals("Bluetooth マイク", MicLabels.labelFor(mic(MicKind.BLUETOOTH, productName = "")))
-        assertEquals("Bluetooth LE マイク", MicLabels.labelFor(mic(MicKind.BLUETOOTH_LE, productName = "")))
+        assertEquals(
+            "Bluetooth LE マイク",
+            MicLabels.labelFor(mic(MicKind.BLUETOOTH_LE, productName = ""))
+        )
     }
 
     @Test
@@ -39,11 +51,11 @@ class MicLabelsTest {
             mic(MicKind.BUILT_IN),
             mic(MicKind.WIRED_HEADSET),
             mic(MicKind.BUILT_IN),
-            mic(MicKind.BUILT_IN),
+            mic(MicKind.BUILT_IN)
         )
         assertEquals(
             listOf("本体マイク", "有線ヘッドセット", "本体マイク 2", "本体マイク 3"),
-            MicLabels.labelsFor(mics),
+            MicLabels.labelsFor(mics)
         )
     }
 }

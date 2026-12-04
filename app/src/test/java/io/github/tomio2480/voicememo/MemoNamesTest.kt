@@ -30,15 +30,27 @@ class MemoNamesTest {
         for (c in listOf("/", "\\", ":", "*", "?", "\"", "<", ">", "|", "\n", "\t")) {
             assertEquals("文字 [$c]", forbidden, MemoNames.validate("メモ${c}1"))
         }
-        assertEquals(RenameResult.Valid("2026-12-04 打ち合わせ（1）.m4a"), MemoNames.validate("2026-12-04 打ち合わせ（1）"))
+        assertEquals(
+            RenameResult.Valid("2026-12-04 打ち合わせ（1）.m4a"),
+            MemoNames.validate("2026-12-04 打ち合わせ（1）")
+        )
     }
 
     @Test
     fun validate_拡張子込みで255バイトを超える名前は受け付けない() {
-        assertEquals(RenameResult.Valid("a".repeat(251) + ".m4a"), MemoNames.validate("a".repeat(251)))
-        assertEquals(RenameResult.Invalid(InvalidName.TOO_LONG), MemoNames.validate("a".repeat(252)))
+        assertEquals(
+            RenameResult.Valid("a".repeat(251) + ".m4a"),
+            MemoNames.validate("a".repeat(251))
+        )
+        assertEquals(
+            RenameResult.Invalid(InvalidName.TOO_LONG),
+            MemoNames.validate("a".repeat(252))
+        )
         // 日本語は UTF-8 で 1 文字 3 バイト．83 文字 + 拡張子で 253 バイト，84 文字で 256 バイト．
-        assertEquals(RenameResult.Valid("あ".repeat(83) + ".m4a"), MemoNames.validate("あ".repeat(83)))
+        assertEquals(
+            RenameResult.Valid("あ".repeat(83) + ".m4a"),
+            MemoNames.validate("あ".repeat(83))
+        )
         assertEquals(RenameResult.Invalid(InvalidName.TOO_LONG), MemoNames.validate("あ".repeat(84)))
     }
 

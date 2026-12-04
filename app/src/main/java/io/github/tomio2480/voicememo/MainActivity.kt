@@ -81,7 +81,8 @@ class MainActivity : Activity() {
     private val deviceCallback = object : AudioDeviceCallback() {
         override fun onAudioDevicesAdded(addedDevices: Array<out AudioDeviceInfo>) = reloadMics()
 
-        override fun onAudioDevicesRemoved(removedDevices: Array<out AudioDeviceInfo>) = reloadMics()
+        override fun onAudioDevicesRemoved(removedDevices: Array<out AudioDeviceInfo>) =
+            reloadMics()
     }
 
     private val ticker = object : Runnable {
@@ -95,7 +96,8 @@ class MainActivity : Activity() {
     private val seekListener = object : SeekBar.OnSeekBarChangeListener {
         override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
             if (fromUser) {
-                playerTime.text = Formatters.playbackPosition(progress.toLong(), seekBar.max.toLong())
+                playerTime.text =
+                    Formatters.playbackPosition(progress.toLong(), seekBar.max.toLong())
             }
         }
 
@@ -165,14 +167,15 @@ class MainActivity : Activity() {
     override fun onRequestPermissionsResult(
         requestCode: Int,
         permissions: Array<out String>,
-        grantResults: IntArray,
+        grantResults: IntArray
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode != REQUEST_PERMISSIONS) {
             return
         }
         // 通知の権限は任意．マイクの権限だけで録音を始める．
-        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+        val micPermission = checkSelfPermission(Manifest.permission.RECORD_AUDIO)
+        if (micPermission == PackageManager.PERMISSION_GRANTED) {
             startRecording()
         } else {
             toast(getString(R.string.error_permission))
@@ -185,8 +188,15 @@ class MainActivity : Activity() {
         val right = root.paddingRight
         val bottom = root.paddingBottom
         root.setOnApplyWindowInsetsListener { view, insets ->
-            val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
-            view.setPadding(left + bars.left, top + bars.top, right + bars.right, bottom + bars.bottom)
+            val bars = insets.getInsets(
+                WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout()
+            )
+            view.setPadding(
+                left + bars.left,
+                top + bars.top,
+                right + bars.right,
+                bottom + bars.bottom
+            )
             WindowInsets.CONSUMED
         }
     }
@@ -260,7 +270,8 @@ class MainActivity : Activity() {
 
     private fun startRecording() {
         stopPlayback()
-        val intent = Intent(this, RecordingService::class.java).setAction(RecordingService.ACTION_START)
+        val intent = Intent(this, RecordingService::class.java)
+        intent.action = RecordingService.ACTION_START
         selectedMic()?.let { intent.putExtra(RecordingService.EXTRA_DEVICE_ID, it.id) }
         startForegroundService(intent)
     }
@@ -283,7 +294,7 @@ class MainActivity : Activity() {
         statusText.text = getString(
             R.string.status_recording,
             Formatters.elapsed(service.elapsedMillis()),
-            routedLabel,
+            routedLabel
         )
         levelBar.progress = LevelMeter.percent(service.currentAmplitude())
     }
@@ -364,11 +375,12 @@ class MainActivity : Activity() {
         val actions = listOf(
             getString(R.string.rename) to { showRenameDialog(memo) },
             getString(R.string.share) to { share(memo) },
-            getString(R.string.delete) to { confirmDelete(memo) },
+            getString(R.string.delete) to { confirmDelete(memo) }
         )
+        val labels = actions.map { it.first }.toTypedArray()
         AlertDialog.Builder(this)
             .setTitle(memo.name)
-            .setItems(actions.map { it.first }.toTypedArray()) { _, which -> actions[which].second() }
+            .setItems(labels) { _, which -> actions[which].second() }
             .show()
     }
 
@@ -396,6 +408,7 @@ class MainActivity : Activity() {
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
             when (val result = MemoNames.validate(input.text.toString())) {
                 is RenameResult.Invalid -> input.error = invalidNameMessage(result.reason)
+
                 is RenameResult.Valid -> {
                     rename(memo, result.fileName)
                     dialog.dismiss()
@@ -406,8 +419,13 @@ class MainActivity : Activity() {
 
     private fun invalidNameMessage(reason: InvalidName): String = when (reason) {
         InvalidName.EMPTY -> getString(R.string.error_name_empty)
+
         InvalidName.FORBIDDEN_CHARACTER ->
-            getString(R.string.error_name_forbidden, MemoNames.FORBIDDEN_CHARACTERS.toList().joinToString(" "))
+            getString(
+                R.string.error_name_forbidden,
+                MemoNames.FORBIDDEN_CHARACTERS.toList().joinToString(" ")
+            )
+
         InvalidName.TOO_LONG -> getString(R.string.error_name_too_long)
     }
 

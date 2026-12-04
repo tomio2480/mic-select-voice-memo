@@ -30,9 +30,8 @@ class MemoStore(private val resolver: ContentResolver) {
             ?: throw IOException("保存先のファイルを作成できませんでした: $fileName")
     }
 
-    fun openForWrite(uri: Uri): ParcelFileDescriptor =
-        resolver.openFileDescriptor(uri, "w")
-            ?: throw IOException("保存先のファイルを開けませんでした: $uri")
+    fun openForWrite(uri: Uri): ParcelFileDescriptor = resolver.openFileDescriptor(uri, "w")
+        ?: throw IOException("保存先のファイルを開けませんでした: $uri")
 
     /** 書き込み済みのファイルを一覧や他のアプリから見える状態にする． */
     fun publish(uri: Uri) {
@@ -62,14 +61,14 @@ class MemoStore(private val resolver: ContentResolver) {
         val projection = arrayOf(
             MediaStore.Audio.Media._ID,
             MediaStore.Audio.Media.DISPLAY_NAME,
-            MediaStore.Audio.Media.DURATION,
+            MediaStore.Audio.Media.DURATION
         )
         val cursor = resolver.query(
             collection,
             projection,
             "${MediaStore.Audio.Media.RELATIVE_PATH} = ?",
             arrayOf(RELATIVE_PATH),
-            "${MediaStore.Audio.Media.DATE_ADDED} DESC",
+            "${MediaStore.Audio.Media.DATE_ADDED} DESC"
         ) ?: throw IOException("MediaStore への問い合わせに失敗しました")
 
         return cursor.use { c ->
@@ -78,12 +77,13 @@ class MemoStore(private val resolver: ContentResolver) {
             val durationColumn = c.getColumnIndexOrThrow(MediaStore.Audio.Media.DURATION)
             buildList {
                 while (c.moveToNext()) {
+                    val duration = if (c.isNull(durationColumn)) null else c.getLong(durationColumn)
                     add(
                         Memo(
                             uri = ContentUris.withAppendedId(collection, c.getLong(idColumn)),
                             name = c.getString(nameColumn),
-                            durationMillis = if (c.isNull(durationColumn)) null else c.getLong(durationColumn),
-                        ),
+                            durationMillis = duration
+                        )
                     )
                 }
             }

@@ -6,9 +6,12 @@ import org.junit.Test
 
 class MicSelectionTest {
 
-    private val bottom = InputMic(id = 10, kind = MicKind.BUILT_IN, productName = "", address = "bottom")
-    private val back = InputMic(id = 11, kind = MicKind.BUILT_IN, productName = "", address = "back")
-    private val headset = InputMic(id = 12, kind = MicKind.WIRED_HEADSET, productName = "", address = "")
+    private val bottom =
+        InputMic(id = 10, kind = MicKind.BUILT_IN, productName = "", address = "bottom")
+    private val back =
+        InputMic(id = 11, kind = MicKind.BUILT_IN, productName = "", address = "back")
+    private val headset =
+        InputMic(id = 12, kind = MicKind.WIRED_HEADSET, productName = "", address = "")
 
     @Test
     fun restore_接続し直してidが変わっても同じマイクを選び直す() {
