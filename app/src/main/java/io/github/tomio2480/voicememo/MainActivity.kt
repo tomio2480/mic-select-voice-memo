@@ -48,10 +48,14 @@ class MainActivity : Activity() {
     private lateinit var playerTitle: TextView
     private lateinit var playerSeek: SeekBar
     private lateinit var playerTime: TextView
+    private lateinit var pauseButton: Button
 
     private val handler = Handler(Looper.getMainLooper())
     private var recordingService: RecordingService? = null
     private var player: MediaPlayer? = null
+
+    /** 再生パネルの録音の状態．再生していなければ null． */
+    private var playbackState: PlaybackState? = null
 
     /** シークバーを指で動かしている間は，再生位置で上書きしない． */
     private var isSeeking = false
@@ -122,6 +126,8 @@ class MainActivity : Activity() {
         playerTitle = findViewById(R.id.player_title)
         playerSeek = findViewById(R.id.player_seek)
         playerTime = findViewById(R.id.player_time)
+        pauseButton = findViewById(R.id.pause_button)
+        pauseButton.setOnClickListener { togglePause() }
         playerSeek.setOnSeekBarChangeListener(seekListener)
         applySystemBarInsets(findViewById(R.id.root))
 
@@ -312,6 +318,7 @@ class MainActivity : Activity() {
         }
         player = newPlayer
         memoAdapter.playingUri = memo.uri
+        setPlaybackState(PlaybackState.PLAYING)
         playerTitle.text = memo.name
         playerSeek.max = newPlayer.duration.coerceAtLeast(0)
         playerPanel.visibility = View.VISIBLE
@@ -323,7 +330,24 @@ class MainActivity : Activity() {
         player = null
         isSeeking = false
         memoAdapter.playingUri = null
+        setPlaybackState(null)
         playerPanel.visibility = View.GONE
+    }
+
+    private fun togglePause() {
+        val current = player ?: return
+        val state = playbackState ?: return
+        when (state) {
+            PlaybackState.PLAYING -> current.pause()
+            PlaybackState.PAUSED -> current.start()
+        }
+        setPlaybackState(state.toggled())
+    }
+
+    private fun setPlaybackState(state: PlaybackState?) {
+        playbackState = state
+        memoAdapter.playbackState = state
+        pauseButton.setText(if (state == PlaybackState.PAUSED) R.string.resume else R.string.pause)
     }
 
     private fun updatePlaybackViews() {
