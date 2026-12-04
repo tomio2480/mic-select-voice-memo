@@ -1,6 +1,8 @@
 name: Release
 
-# v で始まるタグ（例: v1.2.0）を push すると，署名済み APK を GitHub Releases に公開する．
+# 署名済み APK を GitHub Releases に公開する．起動方法は次の 2 つ．
+#   - v で始まるタグ（例: v1.2.0）の push
+#   - Actions 画面の「Run workflow」（main のみ）．versionName から v<versionName> のタグを作る．
 # 署名鍵は Secrets から一時ファイルに復元し，ジョブの終了時に必ず削除する．
 # リリースノートは docs/releases/<タグ名>.md を使う．無い場合は公開しない．
 
@@ -8,6 +10,7 @@ on:
   push:
     tags:
       - "v*"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -24,7 +27,6 @@ jobs:
     permissions:
       contents: write
     env:
-      TAG: ${{ github.ref_name }}
       KEY_ALIAS: voicememo
       # 公開済み APK の署名証明書．別の鍵で署名された場合は公開を止める．
       EXPECTED_CERT_SHA256: dc4d87c1f95a361c81be3f17789458ec6bd1528429b724291457adc48c5d1a6d
@@ -49,17 +51,41 @@ jobs:
         with:
           cache-disabled: true
 
-      - name: Check tag, version and release notes
+      - name: Determine tag and check release notes
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          REF_NAME: ${{ github.ref_name }}
         run: |
           version="$(sed -nE 's/^[[:space:]]*versionName = "([^"]+)"$/\1/p' app/build.gradle.kts)"
-          if [ "v${version}" != "${TAG}" ]; then
-            echo "::error::タグ ${TAG} と versionName ${version} が一致しません"
+          if [ -z "${version}" ]; then
+            echo "::error::app/build.gradle.kts から versionName を読めません"
             exit 1
           fi
-          if [ ! -f "docs/releases/${TAG}.md" ]; then
-            echo "::error::docs/releases/${TAG}.md がありません"
+          expected="v${version}"
+          if [ "${EVENT_NAME}" = "workflow_dispatch" ]; then
+            if [ "${REF}" != "refs/heads/main" ]; then
+              echo "::error::手動実行は main ブランチでのみ受け付けます"
+              exit 1
+            fi
+            existing="$(git ls-remote --tags origin "refs/tags/${expected}")"
+            if [ -n "${existing}" ]; then
+              echo "::error::タグ ${expected} は既にあります．versionName を上げてください"
+              exit 1
+            fi
+            tag="${expected}"
+          else
+            tag="${REF_NAME}"
+            if [ "${tag}" != "${expected}" ]; then
+              echo "::error::タグ ${tag} と versionName ${version} が一致しません"
+              exit 1
+            fi
+          fi
+          if [ ! -f "docs/releases/${tag}.md" ]; then
+            echo "::error::docs/releases/${tag}.md がありません"
             exit 1
           fi
+          echo "TAG=${tag}" >> "${GITHUB_ENV}"
 
       - name: Restore signing key
         env:
@@ -98,12 +124,19 @@ jobs:
           sha256sum "${apk}" > "${apk}.sha256"
           echo "APK=${apk}" >> "${GITHUB_ENV}"
 
+      # タグの push では既存のタグを使う．手動実行では，ビルドしたコミットにタグを作る．
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
+          if [ "${EVENT_NAME}" = "push" ]; then
+            tag_option=(--verify-tag)
+          else
+            tag_option=(--target "${GITHUB_SHA}")
+          fi
           gh release create "${TAG}" \
-            --verify-tag \
+            "${tag_option[@]}" \
             --title "${TAG}" \
             --notes-file "docs/releases/${TAG}.md" \
             "${APK}" "${APK}.sha256"

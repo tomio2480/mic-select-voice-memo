@@ -8,6 +8,9 @@
 ## 判断
 
 - `v*` タグの push で `release.yml` が動き，署名済み APK を公開する．
+- Actions 画面の「Run workflow」からも起動できるようにした．
+  作業に使う Claude のセッションはタグを push できない．スマホから操作したい事情もある．
+  手動実行は main に限り，既存のタグとは重複させない．
 - 署名鍵は base64 にして Secrets の `RELEASE_KEYSTORE_BASE64` に置く．
   パスワードは `RELEASE_KEYSTORE_PASSWORD` に置く．
 - 漏えいと取り違えを防ぐため，次の対策を入れた．

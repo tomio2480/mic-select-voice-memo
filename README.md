@@ -116,9 +116,12 @@ CI では Gradle Wrapper の検証，単体テスト，lint，CodeQL を実行�
 
 1. `app/build.gradle.kts` の `versionCode` と `versionName` を上げる．
 2. リリースノートを `docs/releases/v<versionName>.md` に書く．
-3. PR をマージしたあと，`v<versionName>` のタグを push する．
+3. PR をマージしたあと，次のどちらかで `release.yml` を動かす．
+   - Actions → Release →「Run workflow」を main で実行する．
+   - `v<versionName>` のタグを push する．
 
-タグの push で `release.yml` が動き，署名済み APK と `.sha256` を Releases に公開する．
+`release.yml` は署名済み APK と `.sha256` を Releases に公開する．
+手動実行では，main の最新コミットに `v<versionName>` のタグを作る．
 事前に，Actions の Secrets へ次の 2 つを登録しておく．
 
 - `RELEASE_KEYSTORE_BASE64`：鍵ファイルを base64 にした文字列
