@@ -90,6 +90,7 @@ Android 12 以上が必要である．
 SHA-256: dc4d87c1f95a361c81be3f17789458ec6bd1528429b724291457adc48c5d1a6d
 ```
 
+開発時のセキュリティレビューの決まりは [SECURITY.md](SECURITY.md) にまとめている．
 脆弱性は公開 Issue ではなく，
 [非公開の報告窓口](https://github.com/tomio2480/mic-select-voice-memo/security/advisories/new) から知らせてほしい．
 
