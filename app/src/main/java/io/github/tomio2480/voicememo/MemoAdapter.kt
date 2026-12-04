@@ -13,8 +13,15 @@ class MemoAdapter(private val context: Context) : BaseAdapter() {
 
     private var memos: List<Memo> = emptyList()
 
-    /** 再生中の録音．再生していなければ null． */
+    /** 再生パネルに出している録音．再生していなければ null． */
     var playingUri: Uri? = null
+        set(value) {
+            field = value
+            notifyDataSetChanged()
+        }
+
+    /** playingUri の録音の再生状態．再生していなければ null． */
+    var playbackState: PlaybackState? = null
         set(value) {
             field = value
             notifyDataSetChanged()
@@ -45,9 +52,15 @@ class MemoAdapter(private val context: Context) : BaseAdapter() {
     private fun detailText(memo: Memo): String {
         val parts = mutableListOf<String>()
         memo.durationMillis?.let { parts += Formatters.elapsed(it) }
-        if (memo.uri == playingUri) {
-            parts += context.getString(R.string.playing)
+        val state = playbackState
+        if (memo.uri == playingUri && state != null) {
+            parts += context.getString(stateLabel(state))
         }
         return parts.joinToString("　")
+    }
+
+    private fun stateLabel(state: PlaybackState): Int = when (state) {
+        PlaybackState.PLAYING -> R.string.playing
+        PlaybackState.PAUSED -> R.string.paused
     }
 }

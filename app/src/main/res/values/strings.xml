@@ -18,6 +18,9 @@
     <string name="memo_hint">タップで再生・停止，長押しで名前の変更・共有・削除</string>
     <string name="memo_empty">まだ録音がありません</string>
     <string name="playing">再生中</string>
+    <string name="paused">一時停止中</string>
+    <string name="pause">一時停止</string>
+    <string name="resume">再開</string>
     <string name="rename">名前を変更</string>
     <string name="rename_confirm">変更</string>
     <string name="share">共有</string>
