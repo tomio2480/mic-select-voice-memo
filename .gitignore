@@ -1,0 +1,12 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.DS_Store
+.kotlin/
+.scratch/
+# 署名鍵とそのパスワード．公開リポジトリに置かない
+*.jks
+*.keystore
+keystore.properties
