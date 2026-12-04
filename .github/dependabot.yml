@@ -1,0 +1,17 @@
+version: 2
+
+# 依存関係と GitHub Actions を週次で更新確認する．
+# Actions は full commit SHA でピンしており，Dependabot が SHA とコメントの版を追随させる．
+# 更新 PR は自動マージせず，CI の通過と変更内容を確認してからマージする．
+updates:
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
