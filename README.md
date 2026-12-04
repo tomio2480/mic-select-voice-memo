@@ -13,6 +13,7 @@ APK は [Releases](https://github.com/tomio2480/mic-select-voice-memo/releases/l
 - [🔐 権限](#-権限)
 - [🔒 プライバシーとセキュリティ](#-プライバシーとセキュリティ)
 - [🛠️ ビルド](#️-ビルド)
+- [🚀 リリース手順](#-リリース手順)
 - [⚠️ 制約と未検証の点](#️-制約と未検証の点)
 - [📄 ライセンス](#-ライセンス)
 
@@ -110,6 +111,18 @@ JDK 17 以上と Android SDK（API 36）を用意して次を実行する．
 ```
 
 CI では Gradle Wrapper の検証，単体テスト，lint，CodeQL を実行する．
+
+## 🚀 リリース手順
+
+1. `app/build.gradle.kts` の `versionCode` と `versionName` を上げる．
+2. リリースノートを `docs/releases/v<versionName>.md` に書く．
+3. PR をマージしたあと，`v<versionName>` のタグを push する．
+
+タグの push で `release.yml` が動き，署名済み APK と `.sha256` を Releases に公開する．
+事前に，Actions の Secrets へ次の 2 つを登録しておく．
+
+- `RELEASE_KEYSTORE_BASE64`：鍵ファイルを base64 にした文字列
+- `RELEASE_KEYSTORE_PASSWORD`：鍵ファイルと鍵のパスワード
 
 ## ⚠️ 制約と未検証の点
 
