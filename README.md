@@ -99,6 +99,8 @@ SHA-256: dc4d87c1f95a361c81be3f17789458ec6bd1528429b724291457adc48c5d1a6d
 JDK 17 以上と Android SDK（API 36）を用意して次を実行する．
 
 ```sh
+./gradlew spotlessCheck       # ktlint による書式検査
+./gradlew spotlessApply       # ktlint による自動整形
 ./gradlew testDebugUnitTest   # 単体テスト
 ./gradlew lintDebug           # Android lint
 ./gradlew assembleDebug       # デバッグ版 APK
@@ -112,7 +114,7 @@ JDK 17 以上と Android SDK（API 36）を用意して次を実行する．
 ./gradlew assembleRelease     # app/build/outputs/apk/release/
 ```
 
-CI では Gradle Wrapper の検証，単体テスト，lint，CodeQL を実行する．
+CI では Gradle Wrapper の検証，ktlint，単体テスト，lint，CodeQL，zizmor を実行する．
 
 ## 🚀 リリース手順
 

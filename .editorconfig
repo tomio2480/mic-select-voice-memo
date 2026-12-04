@@ -1,0 +1,14 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+
+[*.{kt,kts}]
+indent_style = space
+indent_size = 4
+# Android 公式の書式（最大 100 文字）に合わせる．
+ktlint_code_style = android_studio
+# テスト名は日本語で振る舞いを書くため，@Test の付いた関数は命名規則の対象外にする．
+ktlint_function_naming_ignore_when_annotated_with = Test
