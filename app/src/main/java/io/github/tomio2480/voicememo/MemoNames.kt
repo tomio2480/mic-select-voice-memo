@@ -4,7 +4,7 @@ package io.github.tomio2480.voicememo
 enum class InvalidName {
     EMPTY,
     FORBIDDEN_CHARACTER,
-    TOO_LONG,
+    TOO_LONG
 }
 
 /** 名前変更ダイアログに入力された名前の検証結果． */

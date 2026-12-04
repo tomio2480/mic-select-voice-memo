@@ -8,4 +8,20 @@ buildscript {
 
 plugins {
     id("com.android.application") version "9.5.3" apply false
+    id("com.diffplug.spotless") version "8.12.0"
+}
+
+// Kotlin のコードとビルドスクリプトを ktlint で整形・検査する．
+// 書式の細かい設定は .editorconfig にまとめる．
+val ktlintVersion = "1.8.0"
+
+spotless {
+    kotlin {
+        target("app/src/**/*.kt")
+        ktlint(ktlintVersion)
+    }
+    kotlinGradle {
+        target("*.gradle.kts", "app/*.gradle.kts")
+        ktlint(ktlintVersion)
+    }
 }

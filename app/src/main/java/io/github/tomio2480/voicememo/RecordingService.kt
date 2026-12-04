@@ -36,7 +36,7 @@ class RecordingService : Service() {
         val file: ParcelFileDescriptor,
         val uri: Uri,
         val startedAtMillis: Long,
-        val usesCommunicationRoute: Boolean,
+        val usesCommunicationRoute: Boolean
     )
 
     private val binder = LocalBinder()
@@ -68,7 +68,7 @@ class RecordingService : Service() {
         val channel = NotificationChannel(
             CHANNEL_ID,
             getString(R.string.notification_channel),
-            NotificationManager.IMPORTANCE_LOW,
+            NotificationManager.IMPORTANCE_LOW
         )
         getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
     }
@@ -97,10 +97,15 @@ class RecordingService : Service() {
     private fun start(intent: Intent) {
         val isAuto = !intent.hasExtra(EXTRA_DEVICE_ID)
         val device = if (isAuto) null else findInputDevice(intent.getIntExtra(EXTRA_DEVICE_ID, 0))
-        val micLabel = device?.toInputMic()?.let(MicLabels::labelFor) ?: getString(R.string.mic_auto)
+        val micLabel =
+            device?.toInputMic()?.let(MicLabels::labelFor) ?: getString(R.string.mic_auto)
 
         // startForegroundService() で起動された以上，失敗する場合でも先に startForeground() を呼ぶ必要がある．
-        startForeground(NOTIFICATION_ID, buildNotification(micLabel), ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
+        startForeground(
+            NOTIFICATION_ID,
+            buildNotification(micLabel),
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
+        )
         if (session != null) {
             return
         }
@@ -146,7 +151,13 @@ class RecordingService : Service() {
             }
             recorder.prepare()
             recorder.start()
-            return Session(recorder, file, uri, SystemClock.elapsedRealtime(), usesCommunicationRoute)
+            return Session(
+                recorder,
+                file,
+                uri,
+                SystemClock.elapsedRealtime(),
+                usesCommunicationRoute
+            )
         } catch (e: Exception) {
             recorder.release()
             file?.close()
@@ -231,18 +242,18 @@ class RecordingService : Service() {
             this,
             0,
             Intent(this, MainActivity::class.java),
-            PendingIntent.FLAG_IMMUTABLE,
+            PendingIntent.FLAG_IMMUTABLE
         )
         val stop = PendingIntent.getService(
             this,
             0,
             Intent(this, RecordingService::class.java).setAction(ACTION_STOP),
-            PendingIntent.FLAG_IMMUTABLE,
+            PendingIntent.FLAG_IMMUTABLE
         )
         val stopAction = Notification.Action.Builder(
             Icon.createWithResource(this, R.drawable.ic_stat_stop),
             getString(R.string.stop),
-            stop,
+            stop
         ).build()
         return Notification.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_mic)

@@ -42,7 +42,8 @@ class MemoAdapter(private val context: Context) : BaseAdapter() {
     override fun getItemId(position: Int): Long = position.toLong()
 
     override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
-        val view = convertView ?: LayoutInflater.from(context).inflate(R.layout.item_memo, parent, false)
+        val view =
+            convertView ?: LayoutInflater.from(context).inflate(R.layout.item_memo, parent, false)
         val memo = memos[position]
         view.findViewById<TextView>(R.id.memo_name).text = memo.name
         view.findViewById<TextView>(R.id.memo_detail).text = detailText(memo)
