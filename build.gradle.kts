@@ -2,7 +2,7 @@
 // 指定しない場合，AGP 9.5 までは AGP が依存する 2.2.10 が使われる．
 buildscript {
     dependencies {
-        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:2.4.21")
+        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:2.5.0")
     }
 }
 
